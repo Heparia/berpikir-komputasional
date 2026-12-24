@@ -1,0 +1,131 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Misi Antar Sekolah</title>
+<meta name="claude:search" content="Game peta interaktif tentang berpikir komputasional untuk kelas 7 SMP. Pemain menyusun urutan antar, membaca pola macet, memilih info penting, lalu mengemudikan mobil ke SD, SMA, dan SMP sambil menghindari lubang.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#dff3d8;--card:#fff;--ink:#17324d;--road:#566574;--go:#ffb703}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#14251d;--card:#203529;--ink:#eef7ee;--road:#718294}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:500 16px Fredoka,system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:6px;text-align:center}
+button{font:700 1.1rem Fredoka,system-ui,sans-serif;background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:8px 16px;cursor:pointer}
+.big{font-size:2rem}.on{background:var(--go);color:#17324d}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+h1{font-size:1.6rem}
+#hud{width:100%;display:flex;justify-content:space-between;gap:8px;font-size:1.2rem;font-weight:700}
+svg{flex:1;min-height:0;width:100%}
+#log{height:1.5em;max-width:100%;overflow:hidden;white-space:nowrap;direction:rtl}
+.n{cursor:pointer}.can circle.s{stroke:var(--go);stroke-width:9}.can circle.d{fill:var(--go);animation:p 1s infinite alternate}
+@keyframes p{to{r:19px}}
+#car{transition:transform .6s;pointer-events:none}
+#pop{position:fixed;inset:0;background:#000a;display:none;place-content:center;justify-items:center;gap:16px;color:#fff;font-size:1.5rem;z-index:5;text-align:center;padding:12px}
+#rot{display:none;position:fixed;inset:0;background:var(--bg);z-index:9;place-content:center;text-align:center;font-size:2rem}
+@media(orientation:portrait){#rot{display:grid}}
+.cards button{width:min(22vw,200px);min-height:38vh;font-size:1rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.o{pointer-events:none}.m3 .o{pointer-events:auto;cursor:pointer}.in{transition:transform .6s,opacity .6s}.small .in{transform:scale(.35);opacity:.25}.ring{fill:transparent;stroke:none}.pick .ring{stroke:var(--go);stroke-width:6}.n{pointer-events:none}.m4 .n{pointer-events:auto}
+#hud{align-items:center}#res button{padding:4px 12px}#res{gap:6px}
+.hit{stroke-linecap:butt}table{border-collapse:collapse;background:var(--card);font-size:.9rem;line-height:1.2}td,th{border:2px solid var(--ink);padding:2px 8px}.q{background:var(--go);color:#17324d}
+</style>
+<div id="rot"><div style="font-size:5rem">📱↪️</div>Putar HP ke landscape</div>
+<div id="app"></div>
+<div id="pop"></div>
+<script>
+const A=document.getElementById('app'),P=document.getElementById('pop'),$=i=>document.getElementById(i);
+const who={SD:['👧','Yaya'],SMA:['👩‍🎓','Dana'],SMP:['🧒','Nana']};
+let order=[],jam=new Set(),clean=0,at,got,left,moves,busy,over,cost,tm,crash=0;
+function start(){clearInterval(tm);A.innerHTML=`<div style="font-size:4rem">👨‍🦱🚗💨🏫</div><h1>Misi Antar Sekolah</h1><button class="big" onclick="dekom()">▶️</button>`}
+function note(t){P.style.display='grid';P.innerHTML=`<div>${t}</div><button onclick="P.style.display='none'">👌</button>`}
+const N={H:[80,420],SD:[350,380],SMA:[620,75],SMP:[920,60],k:[210,465],g:[210,360],t1:[220,75],t2:[420,75],c:[770,45],m:[770,135],b1:[500,430],b2:[780,430]};
+[80,220,350,500,620,770,920].forEach((x,i)=>{N['e'+(i+1)]=[x,215];N['w'+(i+1)]=[x,285]});
+const G={},E=[];
+function add(a,b,two){(G[a]=G[a]||[]).push(b);if(two)(G[b]=G[b]||[]).push(a);E.push([a,b])}
+for(let i=1;i<7;i++){add('e'+i,'e'+(i+1));add('w'+(i+1),'w'+i)}
+[1,4,7].forEach(i=>add('e'+i,'w'+i,1));
+'H-w1 H-k k-SD H-g g-SD SD-w3 SD-b1 b1-w4 b1-b2 b2-w7 e2-t1 t1-t2 t2-SMA e5-SMA SMA-c c-SMP e7-SMP e5-m m-SMP'.split(' ').forEach(x=>add(...x.split('-'),1));
+const HOLE=['g-SD','t1-t2','c-SMP','m-SMP'],JAM=['e1-e2','e2-e3','e3-e4'],LIGHT=['e3','e6','w2','w5'],KEY=['hole','puddle','light','uturn','home','school'];
+const key=(a,b,l)=>l.find(x=>x==a+'-'+b||x==b+'-'+a);
+const red=n=>Math.floor(Date.now()/3000+LIGHT.indexOf(n))%2==0;
+const mid=(a,b)=>[(N[a][0]+N[b][0])/2,(N[a][1]+N[b][1])/2];
+const txt=(x,y,t,z=26,id='')=>`<text ${id&&`id="${id}"`} x="${x}" y="${y}" font-size="${z}" text-anchor="middle" dominant-baseline="central" fill="var(--ink)">${t}</text>`;
+const line=(a,b,w,c,x='')=>`<line ${x} x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const obj=(g,x,y,e,z=30,id='')=>`<g transform="translate(${x} ${y})"><g class="o ${clean?(KEY.includes(g)?'':'small'):''}" data-g="${g}" onclick="tandai('${g}')"><g class="in"><circle class="ring" r="24"/><circle r="22" fill="transparent"/>${g=='uturn'?'<rect x="-27" y="-15" width="54" height="30" rx="15" fill="#fff" stroke="#17324d" stroke-width="3"/>':''}${g=='uturn'?txt(0,0,e,z,id).replace('var(--ink)','#17324d'):txt(0,0,e,z,id)}</g></g></g>`;
+function shell(mode,title,panel){
+const main=(a,b)=>a[0]==b[0]&&/^[ew]\d-[ew]\d$/.test(a+'-'+b);
+let v='';
+E.forEach(([a,b])=>v+=line(a,b,main(a,b)?52:24,jam.has(a+'-'+b)?'#d1495b':'var(--road)',`id="s${a}-${b}"`));
+v+=`<rect x="110" y="246" width="360" height="8" fill="#2a9d4b"/><rect x="530" y="246" width="360" height="8" fill="#2a9d4b"/>`;
+[150,285,425,560,695,845].forEach(x=>v+=txt(x,215,'➡',22)+txt(x,285,'⬅',22));
+v+='<g id="trail" style="pointer-events:none"></g>';
+for(const n in N){const[x,y]=N[n],big=who[n]||n=='H';
+v+=`<g class="n ${big?'o':''}" data-g="${big?(n=='H'?'home':'school'):''}" id="n${n}" onclick="klik('${n}')">${big?`<circle class="ring" cx="${x}" cy="${y}" r="38"/>`:''}<circle cx="${x}" cy="${y}" r="34" fill="transparent"/><circle class="${big?'s':'d'}" cx="${x}" cy="${y}" r="${big?30:11}" fill="#fff" stroke="#17324d" stroke-width="3"/>${big?txt(x,y,n=='H'?'🏠':'🏫',36):''}</g>`}
+if(mode==2)E.filter(([a,b])=>main(a,b)).forEach(([a,b])=>v+=line(a,b,40,'transparent',`class="hit" data-s="${a}-${b}" style="cursor:pointer" onclick="macet('${a}-${b}')"`));
+[80,500,920].forEach((x,i)=>v+=obj('uturn',x,250,'🔄'+(i+1),22));
+HOLE.slice(0,3).forEach(h=>v+=obj('hole',...mid(...h.split('-')),'🕳️',34));
+v+=obj('puddle',...mid('m','SMP'),'💧');
+LIGHT.forEach(n=>v+=obj('light',N[n][0]-36,N[n][1]+(n[0]=='e'?-48:50),'🚦',28,'l'+n));
+[['tree',650,430,'🌳'],['tree',290,115,'🌳'],['chicken',140,140,'🐔'],['ball',650,360,'⚽'],['shop',860,360,'🏪'],['cat',460,140,'🐱'],['balloon',860,165,'🎈']].forEach(o=>v+=obj(...o));
+v+=`<g style="pointer-events:none">${txt(410,380,'SD',24)+txt(560,75,'SMA',24)+txt(920,108,'SMP',24)}${Object.keys(who).map(n=>txt(N[n][0]+22,N[n][1]-28,'',34,'k'+n)).join('')}</g>`;
+if(mode==4)v+=`<g id="car">${txt(0,-22,'🚗',40)}</g>`;
+A.innerHTML=`<div id="hud"><span>${'🟡'.repeat(mode)+'⚪'.repeat(4-mode)} ${title}</span><span id="t"></span><button onclick="clearInterval(tm);dekom()">↩️</button></div><svg class="m${mode}" viewBox="0 0 1000 490" role="img" aria-label="Peta kota">${v}</svg><div id="log"></div><div id="res" class="row">${panel}</div>`;
+if(mode<4)$('log').style.display='none'}
+function dekom(){order=[];jam.clear();clean=0;shell(1,'🧩 Antar siapa dulu?',Object.keys(who).map(k=>`<button onclick="pick('${k}',this)">${who[k][0]} ${who[k][1]} ${k}</button>`).join('')+`<b id="ord"></b><button onclick="dekom()">🧽</button><button id="go" onclick="pola()" disabled>➡️</button>`)}
+function pick(k,b){order.push(k);b.disabled=true;b.classList.add('on');$('ord').textContent=order.map(o=>who[o][0]).join('➡️');$('go').disabled=order.length<3}
+function pola(){shell(2,'🔁 Tandai jalan macet Jumat 🕡',`<table><tr><th>📅</th><th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th class="q">Jum</th></tr><tr><th>⏰</th><td>06.30</td><td>06.30</td><td>12.00</td><td>06.30</td><td class="q">06.30</td></tr><tr><th>🚗🚗</th><td>➡️ 1–2</td><td>➡️ 1–2</td><td>⬅️ 2–3</td><td>➡️ 1–2</td><td class="q">❓</td></tr></table><span>🔄 1–2–3<br>💧 = 🕳️</span><button onclick="cekP()">✅</button>`)}
+function macet(id){jam.has(id)?jam.delete(id):jam.add(id);$('s'+id).setAttribute('stroke',jam.has(id)?'#d1495b':'var(--road)')}
+function cekP(){jam.size==3&&JAM.every(x=>jam.has(x))?abstrak():note('🔁 Lihat hari dengan jam 🕡<br>Tandai semua ruasnya')}
+function abstrak(){shell(3,'🔍 Ketuk benda yang penting untuk perjalanan',`<button onclick="cekA()">✅</button>`)}
+function tandai(g){A.querySelectorAll(`.o[data-g="${g}"]`).forEach(e=>e.classList.toggle('pick'))}
+function cekA(){const c=new Set([...A.querySelectorAll('.o.pick')].map(e=>e.dataset.g));
+if(c.size!=KEY.length||!KEY.every(k=>c.has(k)))return note('🤔 Mana yang memengaruhi perjalanan?');
+A.querySelectorAll('.o').forEach(e=>{e.classList.remove('pick');c.has(e.dataset.g)||e.classList.add('small')});clean=1;
+$('res').innerHTML=`<b>🗺️ Peta idealmu siap!</b><button class="on" onclick="peta()">🚗 Jalan</button>`}
+const W=(a,b)=>key(a,b,JAM)?45:['ew','we'].includes(a[0]+b[0])?10:a[0]==b[0]&&'ew'.includes(a[0])?15:20;
+function short(a,b){const d={[a]:0},q=[a];while(q.length){q.sort((x,y)=>d[x]-d[y]);const u=q.shift();if(u==b)return d[u];for(const v of G[u]){if(key(u,v,HOLE))continue;const c=d[u]+W(u,v);if(!(v in d)||c<d[v]){d[v]=c;q.push(v)}}}}
+function best(){return Math.min(...['SD SMA SMP','SD SMP SMA','SMA SD SMP','SMA SMP SD','SMP SD SMA','SMP SMA SD'].map(p=>{let f='H',t=0;p.split(' ').forEach(o=>{t+=short(f,o);f=o});return t}))}
+function peta(){
+clearInterval(tm);at='H';got=[];left=60;cost=0;moves='';busy=0;over=0;
+shell(4,'📋 '+order.map(o=>who[o][0]).join('➡️'),'');
+$('t').textContent='⏱️ 60';
+tm=setInterval(()=>{if(matchMedia('(orientation:portrait)').matches)return;$('t').textContent='⏱️ '+--left;if(left<=0)end('⏰ Waktu habis')},1000);
+draw()}
+function draw(){
+if(!$('car'))return;
+if(!over)$('car').style.transform=`translate(${N[at][0]}px,${N[at][1]}px)`;
+$('log').textContent='\u200e'+moves;
+got.forEach(o=>$('k'+o).textContent=who[o][0]);
+for(const n in N)$('n'+n).classList.toggle('can',!over&&G[at].includes(n));
+lights()}
+function lights(){LIGHT.forEach(n=>{const e=$('l'+n);e&&$('car')&&(e.textContent=red(n)?'🔴':'🟢')})}
+setInterval(lights,500);
+function end(t,win){
+over=1;clearInterval(tm);draw();
+$('res').innerHTML=`<b style="font-size:1.2rem">${t}</b><button onclick="peta()">🔁 Coba lagi</button><button class="${win?'on':''}" onclick="diskusi()">💬 Refleksi</button>`}
+function klik(n){if($('car'))move(n);else if($('n'+n).dataset.g)tandai($('n'+n).dataset.g)}
+function move(n){
+if(busy||over||!G[at].includes(n))return;
+const a=at;
+if(LIGHT.includes(n)&&red(n)){$('log').textContent='🔴✋';return}
+const hole=key(a,n,HOLE),p=hole?mid(a,n):N[n],slow=key(a,n,JAM)?1800:400;
+$('trail').innerHTML+=`<line x1="${N[a][0]}" y1="${N[a][1]}" x2="${p[0]}" y2="${p[1]}" stroke="#0a84ff" stroke-width="10" stroke-linecap="round" opacity=".85"/>`;
+$('car').style.transition=`transform ${slow}ms`;
+if(hole){crash++;$('car').style.transform=`translate(${p[0]}px,${p[1]}px)`;end('🕳️💥 Game over');return}
+const dx=p[0]-N[a][0],dy=p[1]-N[a][1];
+moves+=Math.abs(dx)>Math.abs(dy)?(dx>0?'➡️':'⬅️'):(dy>0?'⬇️':'⬆️');
+cost+=W(a,n);at=n;busy=1;
+if(who[n]&&!got.includes(n)){got.push(n);moves+=who[n][0]}
+draw();const run=tm;
+setTimeout(()=>{if(run!=tm||!$('car'))return;busy=0;if(got.length<3||over)return;
+const b=best(),same=got.join()==order.join();
+if(cost<=b&&same)end('🏆⭐⭐⭐ Rute paling efisien!',1);
+else if(cost<=b*1.3)end('⭐⭐ Kurang maksimal: '+(same?'ada yang lebih hemat':'urutan beda dari rencana'));
+else end('⭐ Muter-muter, coba lagi')},slow)}
+function diskusi(){
+const C=[['🧩 Dekomposisi','Memecah masalah besar jadi bagian kecil.','Apa saja bagian misi tadi?'],['🔁 Pola','Mencari kesamaan atau keteraturan.','Pola apa yang kamu temukan?'],['🔍 Abstraksi','Fokus pada info penting saja.','Kenapa warna rumah diabaikan?'],['📋 Algoritma','Langkah runtut untuk menyelesaikan masalah.','Bisakah rutemu lebih singkat?']];
+A.innerHTML=`<h1>🧠 Berpikir komputasional = memecahkan masalah secara runtut dan logis</h1><div class="row cards">${C.map(c=>`<button onclick="this.innerHTML='${c[1]}<br><br>💬 ${c[2]}'">${c[0]}</button>`).join('')}</div><div>💬 Coba: bagaimana robot penyapu mencari jalan pulang? Pakai 4 kartu!</div><div class="row"><button onclick="peta()">🔁 Rute lain</button><button onclick="crash=0;start()">🏠</button></div>`}
+start();
+</script>
+
+</body></html>
