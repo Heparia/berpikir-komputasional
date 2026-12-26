@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Misi Minggu Pagi</title>
+<meta name="claude:search" content="Game jadwal untuk siswa SMP. Pemain mengisi tiga jalur waktu (diri sendiri, mesin cuci, penanak nasi) agar semua tugas pagi selesai sebelum pukul 10.00.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff8ee;--ink:#33241a;--card:#fff;--line:#e8d8c3;--on:#c4521d;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1d1712;--ink:#fdf1e2;--card:#2d241c;--line:#4b3c2e;--on:#ff9a62}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1d1712;--ink:#fdf1e2;--card:#2d241c;--line:#4b3c2e;--on:#ff9a62}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:900 14px Nunito,sans-serif;text-align:center}
+main{max-width:460px;margin:auto;padding:12px}h1{font-size:22px;margin:4px}
+button{font:inherit;color:inherit;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:4px}
+button:focus-visible{outline:3px solid var(--on)}button.on{border:4px solid var(--on)}
+.rules{display:flex;gap:8px;justify-content:center;margin:8px 0}.rules span{background:var(--card);border-radius:20px;padding:4px 10px;font-size:20px}
+.grid{display:grid;grid-template-columns:44px 1.4fr 1fr 1fr;grid-template-rows:auto repeat(8,48px);gap:4px;background:var(--card);border-radius:18px;padding:10px 8px;box-shadow:0 4px 18px #0002}
+.note{background:var(--card);border-left:6px solid var(--on);border-radius:10px;padding:8px 10px;margin:8px 0;text-align:left;font-weight:700}#c{padding:8px 28px;margin-right:8px;background:var(--on);color:var(--bg)}
+.grid span{font-size:12px}.grid .h{font-size:24px}
+.slot{background:none;border-style:dashed}.blk{z-index:1;border-color:#0002;color:#33241a;font-size:24px}.blk small{display:block;font-size:11px}
+.tray{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.tray button{font-size:12px}.tray i{display:block;font-style:normal;font-size:26px}
+.m{width:1.3em;height:1.3em;vertical-align:middle}#r{padding:8px 20px}
+.spin{transform-origin:20px 24px;animation:s 1.5s linear infinite}@keyframes s{to{transform:rotate(360deg)}}.steam{animation:u 1.6s ease-in-out infinite}@keyframes u{50%{opacity:.2;transform:translateY(-2px)}}@media(prefers-reduced-motion:reduce){.spin,.steam{animation:none}}
+#msg{min-height:24px;font-size:18px}
+</style></head><body><main><div id="app"></div><div id="msg" role="status"></div></main>
+<script>
+const $=id=>document.getElementById(id),say=x=>$('msg').innerHTML=x;
+const ic=b=>`<svg class="m" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="#fff" stroke="#e8d8c3"/><g fill="none" stroke="#33241a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${b}</g></svg>`;
+const W=ic('<rect x="8" y="6" width="24" height="28" rx="3"/><path d="M8 13h24M12 10h2"/><circle cx="20" cy="24" r="7" fill="#9fd4ff"/><path class="spin" d="M16 24a4 4 0 0 1 4-4" stroke="#fff"/>'),
+R=ic('<path class="steam" d="M16 11q-3-3 0-6M24 11q-3-3 0-6"/><path d="M8 22q0-8 12-8t12 8z" fill="#ffe08a"/><path d="M9 22h22v7q0 5-5 5H14q-5 0-5-5z"/><circle cx="20" cy="28" r="2" fill="#e5484d"/>'),
+J=ic('<path d="M15 9l-9 6 4 6 3-2v13h14V19l3 2 4-6-9-6q-5 5-10 0z" fill="#b9e88f"/>'),
+M=ic('<circle cx="23" cy="21" r="11" fill="#ffb48f"/><circle cx="23" cy="21" r="5" fill="#fff"/><path d="M7 8v7q2 3 4 0V8M9 8v26"/>'),
+S=ic('<path d="M29 7L19 21"/><path d="M15 18l10 7-5 10-13-8z" fill="#d9c2ff"/><path d="M13 27l-2 4M18 30l-2 4"/>'),
+D=ic('<path d="M11 34V12q0-6 8-6t8 6"/><path d="M20 18q0-6 7-6t7 6z" fill="#8fe3d9"/><path d="M22 23v3M27 24v5M32 23v3"/>'),
+B=ic('<path d="M20 11q-6-4-13-2v22q7-2 13 2 6-4 13-2V9q-7-2-13 2z" fill="#ffb3cc"/><path d="M20 11v22"/>'),
+T=ic('<path d="M14 6l6 7 6-7"/><rect x="6" y="13" width="28" height="20" rx="4" fill="#c9d1ff"/><path d="M17 18l8 5-8 5z" fill="#fff"/>'),
+G=ic('<path d="M12 13h16q7 0 7 11t-5 7l-4-5H14l-4 5q-5 4-5-7t7-11z" fill="#ffd3a1"/><path d="M13 18v6M10 21h6"/><circle cx="27" cy="20" r="1"/>'),
+C1=ic('<path d="M9 8l7 5h8l7-5v16q0 10-11 10T9 24z" fill="#f3c6f0"/><path d="M15 21v1M25 21v1M18 27q2 2 4 0"/>'),
+Y=ic('<circle cx="11" cy="26" r="6" fill="#c8e6e9"/><circle cx="29" cy="26" r="6" fill="#c8e6e9"/><path d="M11 26l7-11h9l2 11M18 15l4 11H11M16 12h5M27 15V11h4"/>'),
+N=ic('<circle cx="20" cy="15" r="7" fill="#ffd3a1"/><path d="M8 34q1-11 12-11t12 11z" fill="#9fd4ff"/>'),
+J10=ic('<circle cx="20" cy="20" r="13" fill="#ffe08a"/><path d="M20 20l-8-5M20 20V11"/>');
+const t=i=>String(7+(i>>1)).padStart(2,'0')+'.'+(i%2?'30':'00');
+// icon, name, lane (0 Nana, 1 washer, 2 rice), slots, prerequisite
+const X=['tv','gim','kucing','sepeda'];
+const K={tv:[T,'Kartun',0,1],cuci:[W,'Cuci',1,2],gim:[G,'Game',0,2],nasi:[R,'Nasi',2,2],kucing:[C1,'Main kucing',0,1],sepeda:[Y,'Lap sepeda',0,1],jemur:[J,'Jemur',0,1,'cuci'],makan:[M,'Sarapan',0,1,'nasi'],sapu:[S,'Sapu',0,1],mandi:[D,'Mandi',0,1,'sapu'],pr:[B,'PR',0,2]};
+const C={tv:'#c9d1ff',gim:'#ffd3a1',kucing:'#f3c6f0',sepeda:'#c8e6e9',cuci:'#9fd4ff',nasi:'#ffe08a',jemur:'#b9e88f',makan:'#ffb48f',sapu:'#d9c2ff',mandi:'#8fe3d9',pr:'#ffb3cc'};
+let P={},sel=null;
+const end=k=>P[k]+K[k][3];
+function draw(){
+let h=`<span></span><span class="h">${N}</span><span class="h">${W}</span><span class="h">${R}</span>`;
+for(let i=0;i<8;i++){h+=`<span style="grid-area:${i+2}/1">${t(i)}</span>`;for(let l=0;l<3;l++)h+=`<button class="slot" style="grid-area:${i+2}/${l+2}" data-i="${i}" data-l="${l}" aria-label="${t(i)} jalur ${l+1}"></button>`}
+for(const k in P){const[ic,n,l,d]=K[k];h+=`<button class="blk" style="grid-area:${P[k]+2}/${l+2}/span ${d};background:${C[k]}" data-b="${k}">${ic}<small>${n}</small></button>`}
+$('app').innerHTML=`<h1>${J10} 10.00 teman datang!</h1><p class="note"><b>Ibu:</b> “Sebelum temanmu datang: seragam dicuci lalu dijemur, masak nasi lalu sarapan, sapu lantai, mandi, dan selesaikan PR.”<br><b>Nana:</b> “Ada kartun baru, game seru, kucing lucu, sepedaku juga berdebu…”</p><div class="rules"><span>${W}➜${J}</span><span>${R}➜${M}</span><span>${S}➜${D}</span></div><div class="grid">${h}</div><div class="tray">${Object.entries(K).filter(([k])=>!(k in P)).map(([k,a])=>`<button data-k="${k}" class="${sel==k?'on':''}"><i>${a[0]}</i>${a[1]}<br>${'■'.repeat(a[3])}</button>`).join('')}</div><button id="c">Cek</button><button id="r">Ulang</button>`;
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sel=b.dataset.k;say('Jalur: '+[N,W,R][K[sel][2]]);draw()});
+document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(!sel)return say('Pilih kegiatan dulu');const i=+b.dataset.i,[ic,,l,d,pre]=K[sel];
+if(+b.dataset.l!=l)return say(`${ic} ➜ jalur ${[N,W,R][l]}`);
+if(i+d>8)return say('Waktunya tidak cukup');
+if(Object.keys(P).some(o=>o!=sel&&K[o][2]==l&&i<end(o)&&P[o]<i+d))return say('Bentrok');
+if(pre&&!(pre in P&&end(pre)<=i))return say(`${K[pre][0]} ➜ ${ic}`);
+P[sel]=i;sel=null;say('');draw()});
+$('c').onclick=()=>{const ok=Object.keys(K).every(k=>X.includes(k)?!(k in P):k in P&&end(k)<=6);if(ok)return win();P={};sel=null;draw();say('Belum tepat. Coba lagi!')};
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const k=b.dataset.b;delete P[k];for(const o in P)if(K[o][4]==k)delete P[o];sel=null;say('');draw()});
+$('r').onclick=()=>{P={};sel=null;say('');draw()}}
+function win(){draw();say('Beres! Apa yang kamu mulai paling dulu? Kenapa?')}
+draw();
+</script></body></html>
